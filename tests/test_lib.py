@@ -1,6 +1,8 @@
 """Functions and classes for testing."""
 
 import os
+import shutil
+import tempfile
 import unittest
 
 
@@ -38,3 +40,27 @@ class BaseTestCase(unittest.TestCase):
         if not os.path.exists(path):
             filename = os.path.basename(path)
             raise unittest.SkipTest(f"missing test file: {filename:s}")
+
+
+class TempDirectory:
+    """Temporary directory that is removed when the context is exited."""
+
+    def __init__(self):
+        """Initializes a temporary directory."""
+        super().__init__()
+        self.name = ""
+
+    def __enter__(self):
+        """Creates the temporary directory.
+
+        Returns:
+          str: path of the temporary directory.
+        """
+        self.name = tempfile.mkdtemp()
+        return self.name
+
+    def __exit__(self, exception_type, value, traceback):
+        """Removes the temporary directory."""
+        # Errors are ignored since on Windows files that are still open, such as
+        # those opened by dfVFS, cannot be removed.
+        shutil.rmtree(self.name, ignore_errors=True)
